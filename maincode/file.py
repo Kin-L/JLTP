@@ -151,10 +151,6 @@ class MusicLrcEditor:
         """读取MP3文件的歌词"""
         try:
             audio = ID3(file_path)
-            # 查找USLT帧（非同步
-            for frame in audio.values():
-                if isinstance(frame, USLT):
-                    return frame.text
             # 查找SYLT帧（同步歌词）
             for frame in audio.values():
                 if isinstance(frame, SYLT):
@@ -162,6 +158,10 @@ class MusicLrcEditor:
                         return "\n".join([text for (text, _) in frame.text])
                     else:
                         return "\n".join([text for (_, text) in frame.text])
+            # 查找USLT帧（非同步
+            for frame in audio.values():
+                if isinstance(frame, USLT):
+                    return frame.text
             return None
         except Exception as e:
             print(f"读取MP3歌词时出错:{file_path}\n{e}")
@@ -200,6 +200,7 @@ class MusicLrcEditor:
         for timestamp, text in lyrics1:
             lyrics.append((text, int(timestamp)))
         # print(lyrics)
+        # SYLT帧（同步歌词）
         sylt = SYLT(
             encoding=Encoding.UTF8,
             lang='eng',
@@ -208,6 +209,7 @@ class MusicLrcEditor:
             desc='Synced Lyrics',
             text=lyrics
         )
+        # 查找USLT帧（非同步
         uslt = USLT(
             encoding=Encoding.UTF8,
             lang='eng',
@@ -231,4 +233,21 @@ class MusicLrcEditor:
 
 
 if __name__ == "__main__":
-    ...
+    file_path = r"D:\Temp\Little bunny - 水星Suisei.mp3"
+    mle = MusicLrcEditor(file_path)
+    _lrc = """[ti:表情差分 (表情差分) (TV动画《暗杀女仆冥土小姐》片尾曲)]
+[ar:DUSTCELL]
+[al:表情差分]
+[by:]
+[offset:0]
+[00:00.000]词：Misumi
+[00:00.000]曲：Misumi
+[00:00.000]编曲：Misumi
+[00:12.120]街泳ぐ人たち
+[00:12.120][まちおよ]ぐ[ひと]たち
+[00:12.120]人们漫步在街头
+[00:15.330]あたりまえが遠く見える
+[00:15.330]あたりまえが[とお]く[み]える
+[00:15.330]一切远远看来全都如此平凡"""
+    mle.lrc = _lrc.split("\n")
+    mle.write_lyrics()

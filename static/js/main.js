@@ -244,7 +244,7 @@ copyPTBtn.addEventListener('click', function(e) {
         .then(response => response.json())
         .then(data => {
             if (data.status === 'success') {
-                alert(data.message);
+//                alert(data.message);
                 statusBar.textContent = data.message;
             } else {
                 alert(data.message);
@@ -252,7 +252,6 @@ copyPTBtn.addEventListener('click', function(e) {
             }
         })
         .catch(error => {
-            console.error('嵌入歌词失败:', error);
             statusBar.textContent = '嵌入歌词失败：网络错误';
         });
     }

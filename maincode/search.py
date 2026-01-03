@@ -22,7 +22,6 @@ _user_Agent = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/"
 # 歌词搜索提供商枚举
 class LyricsSearchProvider:
     QQ = "QQ"
-    Kugou = "Kugou"
     Netease = "Netease"
 
 
@@ -239,7 +238,6 @@ class EnhancedLyricsSearchService:
         if not results or max((r.match_percentage for r in results if r.match_percentage > 0), default=0) < 90:
             online_results = self._search_online_enhanced(song_info)
             results.extend(online_results)
-        # print(results)
         # 3. 计算综合评分并排序
         for _result in results:
             _result.score = self._calculate_comprehensive_score(_result)
@@ -254,7 +252,7 @@ class EnhancedLyricsSearchService:
         # 1. QQ音乐搜索（使用test2.py的类）
         try:
             qq_data = self.qq_searcher.get_lyrics(song_info["title"], song_info["artist"])
-            # print("qq_data", qq_data)
+            print("qq_data", qq_data)
             if qq_data and qq_data["original"]:
                 _result = LyricsSearchResult()
                 _result.provider = LyricsSearchProvider.QQ
@@ -273,7 +271,7 @@ class EnhancedLyricsSearchService:
         # 2. 网易云音乐搜索（使用test2.py的类）
         try:
             netease_data = self.netease_searcher.get_lyrics(song_info["title"], song_info["artist"])
-            # print("netease_data", netease_data)
+            print("netease_data", netease_data)
             if netease_data and netease_data["original"]:
                 _result = LyricsSearchResult()
                 _result.provider = LyricsSearchProvider.Netease
@@ -290,79 +288,6 @@ class EnhancedLyricsSearchService:
                 results.append(_result)
         except Exception as e:
             print(f"网易云音乐搜索失败: {e}")
-
-        # 3. 酷狗音乐搜索
-        try:
-            kugou_results = self._search_kugou_music(query, song_info)
-            results.extend(kugou_results)
-        except Exception as e:
-            print(f"酷狗音乐搜索失败: {e}")
-
-        return results
-
-    def _search_kugou_music(self, query: str, song_info: Dict) -> List[LyricsSearchResult]:
-        """搜索酷狗音乐歌词"""
-        results = []
-        search_params = {
-            "keyword": query,
-            "page": 1,
-            "pagesize": 5,
-            "userid": -1,
-            "clientver": "",
-            "platform": "WebFilter",
-            "tag": "Lyric",
-            "filter": 2,
-            "iscorrection": 1,
-            "privilege_filter": 0
-        }
-
-        resp = requests.get(self.api_endpoints[LyricsSearchProvider.Kugou],
-                            params=search_params,
-                            headers=self.kugou_headers)
-        search_data = resp.json()
-
-        if search_data.get("status") != 1 or not search_data.get("data", {}).get("lists"):
-            return results
-
-        for item in search_data["data"]["lists"]:
-            lyric_url = (f"https://lyrics.kugou.com/"
-                         f"download?ver=1&client=pc&id="
-                         f"{item['id']}&accesskey="
-                         f"{item['accesskey']}"
-                         f"&fmt=lrc&charset=utf8")
-            lyric_resp = requests.get(lyric_url, headers=self.kugou_headers)
-            lyric_data = lyric_resp.json()
-            print("kugou_data:", lyric_data)
-            if lyric_data.get("status") != 1 or not lyric_data.get("content"):
-                continue
-
-            # 检查是否有翻译（酷狗歌词通常将翻译放在原文后面）
-            content = lyric_data["content"]
-            has_translation = False
-            translation = ""
-
-            # 简单的翻译检测
-            lines = content.split('\n')
-            if len(lines) > 0 and any('翻译' in line for line in lines[:5]):
-                has_translation = True
-                # 提取翻译部分（简化实现）
-                trans_start = next((i for i, line in enumerate(lines) if '翻译' in line), -1)
-                if trans_start >= 0:
-                    translation = '\n'.join(lines[trans_start:])
-
-            _result = LyricsSearchResult()
-            _result.provider = LyricsSearchProvider.Kugou
-            _result.raw = content
-            _result.translation = translation
-            _result.title = item["SongName"]
-            _result.artists = [item["SingerName"]]
-            _result.duration = item.get("Duration", 0)
-            _result.has_timestamps = self._has_timestamp(content)
-            _result.has_translation = has_translation
-            _result.has_romalization = False
-            _result.match_percentage = MetadataComparer.calculate_score(song_info, _result)
-            results.append(_result)
-
         return results
 
     @staticmethod
@@ -372,10 +297,13 @@ class EnhancedLyricsSearchService:
 
         # 加分项
         if _result.has_timestamps:
-            base_score += 0.2  # 有时间戳加20%
+            base_score += 0.1  # 有时间戳加20%
 
         if _result.has_translation:
-            base_score += 0.15  # 有翻译加15%
+            base_score += 0.1  # 有翻译加15%
+
+        if _result.has_romalization:
+            base_score += 0.1
 
         # 根据来源调整权重
         provider_weights = {
@@ -385,7 +313,7 @@ class EnhancedLyricsSearchService:
         }
 
         weight = provider_weights.get(_result.provider, 1.0)
-        return min(base_score * weight, 1.0) * 100  # 确保不超过100分
+        return base_score * weight * 100  # 确保不超过100分
 
     @staticmethod
     def _has_timestamp(content: str) -> bool:
@@ -531,9 +459,10 @@ class EnhancedLyricsProcessor:
         print(f"找到 {len(results)} 个结果:")
         for i, _result in enumerate(results[:5]):  # 只显示前5个
             print(f"  {i + 1}. {_result.provider}: {_result.match_percentage}%匹配, "
-                  f"综合评分: {_result.score:.1f}, "
-                  f"时间戳: {'有' if _result.has_timestamps else '无'}, "
-                  f"翻译: {'有' if _result.has_translation else '无'}")
+                  f"[综合评分: {_result.score:.1f}], "
+                  f"[时间戳:{'有' if _result.has_timestamps else '无'}], "
+                  f"[翻译:{'有' if _result.has_translation else '无'}], "
+                  f"[注音:{'有' if _result.has_romalization else '无'}]")
 
         # 4. 选择最佳匹配
         best_result = results[0]
@@ -657,7 +586,7 @@ if __name__ == "__main__":
     processor = EnhancedLyricsProcessor()
 
     # 单文件处理示例
-    music_file = r"D:\Temp\花の塔 - 酸欠少女さユり.mp3"
+    music_file = r"D:\Temp\1000年愛 - 藤川千愛.flac"
 
     if Path(music_file).exists():
         result = processor.process_music_file(music_file, min_score=70)

@@ -126,7 +126,7 @@ def parseLyricsIndex(bak, _index_str):
         _index_str_list = [_line.split("||") + [""] for _line in _index_str_lines]
     else:
         _index_str_list = [_line.split("||") for _line in _index_str_lines]
-    print("_index_str_list：", _index_str_list)
+    # print("_index_str_list：", _index_str_list)
     _str_dict = {}
     for num, _line in enumerate(_index_str_list):
         _index, _kana, _trans = _line
@@ -144,33 +144,48 @@ def integrateLyrics(_raw: str, _kana: str, _trans: str, _index: str, _bak: str):
     _index: AI注音翻译序列
     _bak: 备份序列
     """
-    prefix = []
     root = {}
     invalid = []
 
-    _list = ["japanese", "phonetic", "translation"]
+    prefix, _root, _invalid = splitLrcLines(_raw.split("\n"))
+    invalid += _invalid
     _template = {"japanese": "", "translation": "", "phonetic": ""}
-    for num, item in enumerate([_raw, _kana, _trans]):
-        if item:
-            _prefix, _root, _invalid = splitLrcLines(item.split("\n"))
-            print(_prefix)
-            print(_root)
-            print(_invalid)
-            if not num:
-                prefix = _prefix
-            invalid.append(_invalid)
-            # print(_root)
-            for _time, _line in _root:
-                _value1 = root.get(_time, _template)
-                _value1.update({_list[num]: _line})
-                root[_time] = dict(_value1)
-
+    for _time, _line in _root:
+        _value1 = root.get(_time, _template)
+        _value1.update({"japanese": _line})
+        root[_time] = dict(_value1)
     if _index != _bak:
+        _prefix, _root, _invalid = splitLrcLines(_trans.split("\n"))
+        invalid += _invalid
+        _lenth = len(_index.split("\n")[0].split("||"))
+        if _lenth == 2:
+            for _time, _line in _root:
+                _value1 = root.get(_time, "")
+                if _value1:
+                    _value1.update({"translation": _line})
+                    root[_time] = dict(_value1)
+
         _index_dict = parseLyricsIndex(_bak, _index)
         for _time, _dict in list(root.items()):
             _value1 = root.get(_time)
             _value1.update(_index_dict.get(_dict["japanese"], {}))
             root[_time] = _value1
+    else:
+        _list = ["phonetic", "translation"]
+        _template = {"translation": "", "phonetic": ""}
+        for num, item in enumerate([_kana, _trans]):
+            if item:
+                _prefix, _root, _invalid = splitLrcLines(item.split("\n"))
+                # print(_prefix)
+                # print(_root)
+                # print(_invalid)
+                invalid += _invalid
+                for _time, _line in _root:
+                    _value1 = root.get(_time, "")
+                    if _value1:
+                        _value1.update({_list[num]: _line})
+                        root[_time] = dict(_value1)
+
     return prefix, root, invalid
 
 

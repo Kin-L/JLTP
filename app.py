@@ -17,7 +17,7 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 # Flask应用初始化
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = 'uploads'
-app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024  # 最大上传文件大小：100MB
+app.config['MAX_CONTENT_LENGTH'] = 500 * 1024 * 1024  # 最大上传文件大小：100MB
 app.secret_key = 'lyrics_tool_2025'
 
 # 创建上传目录
@@ -82,10 +82,12 @@ def match_lyrics_worker(file_path):
 def parse_lyrics(lyrics_data):
     """解析歌词数据"""
     with (data_lock):
-        lrc_lines = lyrics_data.raw.replace("\r\n", "\n").split("\n")
-        _, root, _ = splitLrcLines(lrc_lines)
+        _raw = lyrics_data.raw
+        if _raw:
+            lrc_lines = _raw.replace("\r\n", "\n").split("\n")
+            _, root, _ = splitLrcLines(lrc_lines)
 
-        processing_data['edit_text'] = buildLyricsIndex(root)
+            processing_data['edit_text'] = buildLyricsIndex(root)
         processing_data['edit_bak'] = processing_data['edit_text']
 
         # 更新文本内容
@@ -171,7 +173,7 @@ def get_status():
 def embed_lyrics():
     """嵌入歌词接口"""
     try:
-        print(request.json)
+        # print(request.json)
         edit_content = request.json.get('edit_content', '')
         japanese_content = request.json.get('japanese_content', '')
         translation_content = request.json.get('translation_content', '')
@@ -248,4 +250,4 @@ def download_file(filename):
 
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5050)
+    app.run(debug=True, host='0.0.0.0', port=5000)
