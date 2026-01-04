@@ -216,7 +216,6 @@ class EnhancedLyricsSearchService:
 
         self.api_endpoints = {
             LyricsSearchProvider.QQ: "https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg",
-            LyricsSearchProvider.Kugou: "https://lyrics.kugou.com/search",
             LyricsSearchProvider.Netease: "https://music.163.com/api/song/lyric",
 
         }
@@ -309,7 +308,6 @@ class EnhancedLyricsSearchService:
         provider_weights = {
             LyricsSearchProvider.QQ: 1.0,
             LyricsSearchProvider.Netease: 1.0,
-            LyricsSearchProvider.Kugou: 0.9,
         }
 
         weight = provider_weights.get(_result.provider, 1.0)

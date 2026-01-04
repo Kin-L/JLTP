@@ -23,7 +23,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const copyTBtn = document.getElementById('copyTBtn');
     const copyPTBtn = document.getElementById('copyPTBtn');
     const copyPtext = "日语歌词注音助手：\n1. 全量处理输入行，按编号顺序输出\n2. 输出格式：`编号||平假名`\n3. 注音规则：仅标日语汉字，平/片假名、英文保留原样，准确体现长音/促音\n4. 专有名词优先公认音译，无则自译\n5. 纯输出内容，无额外信息，每行以换行符结束"
-    const copyTtext = "日语歌词翻译助手：\n全量按编号顺序处理，输出`编号||中文翻译`。\n翻译优先传情达意，次文化适配，最后保准确。\n专有名词优先公认音译，无则自译并标注属性；\n拟声/语气/外来语保留原文，中文择最贴表达；\n模糊双关选合情感意境解；标点原文保留，中文用对应标点。\n纯输出无额外信息，每行以换行符结束。"
     const copyPTtext = "日语歌词译注助手：\n全量按编号顺序处理，输出`编号||平假名||中文翻译`。\n翻译优先传情达意，次文化适配，最后保准确。\n注音仅标日语汉字，平/片假名、英文保留，长音/促音准确。\n专有名词优先公认音译，无则自译并标注属性；\n拟声/语气/外来语保留原文，中文择最贴表达；\n模糊双关选合情感意境解；标点原文保留，中文用对应标点。\n纯输出无额外信息，每行以换行符结束。"
     let currentFilename = '';
     
@@ -106,13 +105,7 @@ document.addEventListener('DOMContentLoaded', function() {
         catch(error){
         statusBar.textContent = '复制提示词失败:' +  error;
         }});
-copyTBtn.addEventListener('click', function(e) {
-     try {
-        navigator.clipboard.writeText(copyTtext);
-        statusBar.textContent = '已复制提示词到粘贴板';}
-        catch(error){
-        statusBar.textContent = '复制提示词失败:' +  error;
-        }});
+
 copyPTBtn.addEventListener('click', function(e) {
      try {
         navigator.clipboard.writeText(copyPTtext);

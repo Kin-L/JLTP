@@ -197,11 +197,9 @@ def embed_lyrics():
         # sequence = ["japanese", "phonetic", "translation"]
 
         if (ai_Select_content != "disable") and api_key_content:
-            if not translation_content and not phonetic_content:
+            if not phonetic_content:
                 if translation_content:
                     prompt = AIPrompt.SPSPrompt
-                elif phonetic_content:
-                    prompt = AIPrompt.STSPrompt
                 else:
                     prompt = AIPrompt.SPTSPrompt
                 aichat = AIChat(api_key_content, ai_Select_content)
