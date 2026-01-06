@@ -120,12 +120,13 @@ def parseLyricsIndex(bak, _index_str):
     解析歌词索引
     """
     _index_dict = dict([_line.split("||") for _line in bak.split("\n")])
+    _list = [_line for _line in _index_str.split("\n") if "||" in _line]
     _index_str_lines = _index_str.split("\n")
-    _lenth = len(_index_str_lines[0].split("||"))
+    _lenth = len(_list[0].split("||"))
     if _lenth == 2:
-        _index_str_list = [_line.split("||") + [""] for _line in _index_str_lines]
+        _index_str_list = [_line.split("||") + [""] for _line in _list]
     else:
-        _index_str_list = [_line.split("||") for _line in _index_str_lines]
+        _index_str_list = [_line.split("||") for _line in _list]
     # print("_index_str_list：", _index_str_list)
     _str_dict = {}
     for num, _line in enumerate(_index_str_list):
@@ -157,7 +158,9 @@ def integrateLyrics(_raw: str, _kana: str, _trans: str, _index: str, _bak: str):
     if _index != _bak:
         _prefix, _root, _invalid = splitLrcLines(_trans.split("\n"))
         invalid += _invalid
-        _lenth = len(_index.split("\n")[0].split("||"))
+        _list = [_line for _line in _index.split("\n") if "||" in _line]
+
+        _lenth = len(_list[0].split("||"))
         if _lenth == 2:
             for _time, _line in _root:
                 _value1 = root.get(_time, "")

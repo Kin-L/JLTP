@@ -251,7 +251,7 @@ class EnhancedLyricsSearchService:
         # 1. QQ音乐搜索（使用test2.py的类）
         try:
             qq_data = self.qq_searcher.get_lyrics(song_info["title"], song_info["artist"])
-            print("qq_data", qq_data)
+            # print("qq_data", qq_data)
             if qq_data and qq_data["original"]:
                 _result = LyricsSearchResult()
                 _result.provider = LyricsSearchProvider.QQ
@@ -270,7 +270,7 @@ class EnhancedLyricsSearchService:
         # 2. 网易云音乐搜索（使用test2.py的类）
         try:
             netease_data = self.netease_searcher.get_lyrics(song_info["title"], song_info["artist"])
-            print("netease_data", netease_data)
+            # print("netease_data", netease_data)
             if netease_data and netease_data["original"]:
                 _result = LyricsSearchResult()
                 _result.provider = LyricsSearchProvider.Netease

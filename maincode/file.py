@@ -23,7 +23,7 @@ def convert_lrc_to_synced_lyrics(lrc_lines):
                     # 转换时间格式 [分:秒.毫秒] 为毫秒
                     minutes, seconds = time_str.split(':')
                     seconds, milliseconds = seconds.split('.')
-                    total_ms = int(minutes) * 60000 + int(seconds) * 1000 + int(milliseconds) * 10
+                    total_ms = int(minutes) * 60000 + int(seconds) * 1000 + int(milliseconds)
 
                     synced_lyrics.append((total_ms, lyric_line.strip()))
         else:
@@ -196,6 +196,7 @@ class MusicLrcEditor:
     def write_mp3_lyrics_mutagen(file_path, lyrics_text):
         audio = MP3(file_path, ID3=ID3)
         lyrics1 = convert_lrc_to_synced_lyrics(lyrics_text)
+        print("lyrics1:", lyrics1)
         lyrics = []
         for timestamp, text in lyrics1:
             lyrics.append((text, int(timestamp)))
@@ -233,7 +234,7 @@ class MusicLrcEditor:
 
 
 if __name__ == "__main__":
-    file_path = r"D:\Temp\Little bunny - 水星Suisei.mp3"
+    file_path = r"E:\Kin-Download\幸せな約束。 - りりあ。.mp3"
     mle = MusicLrcEditor(file_path)
     _lrc = """[ti:表情差分 (表情差分) (TV动画《暗杀女仆冥土小姐》片尾曲)]
 [ar:DUSTCELL]
